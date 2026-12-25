@@ -2,7 +2,7 @@
 
 Share text, screenshots, and files between devices through your own S3 bucket. Each device keeps one share. Sending again replaces it, and receiving leaves it available.
 
-[Download for Alfred](https://github.com/ofwh/share-workflow/releases/latest/download/air-share.alfredworkflow) · [CLI downloads](https://github.com/ofwh/share-workflow/releases/latest) · [Settings](#settings) · [Storage and recovery](docs/storage.md)
+[Latest release](../../releases/latest) · [Alfred setup](#get-started) · [Command line](#command-line) · [Settings](#settings) · [Storage and recovery](docs/storage.md)
 
 ![Alfred showing the AirShare action for “ass Hello from AirShare”](docs/alfred.jpg)
 
@@ -10,7 +10,7 @@ Share text, screenshots, and files between devices through your own S3 bucket. E
 
 You need Alfred 6 with Powerpack on each Mac and a private S3 or S3-compatible bucket. The workflow supports Apple Silicon and Intel.
 
-1. Open the downloaded `air-share.alfredworkflow` on each Mac.
+1. Open the [latest release](../../releases/latest), download `air-share.alfredworkflow` from **Assets**, and open it on each Mac.
 2. In **Configure Workflow**, enter **Access ID**, **Secret Key**, **Bucket**, and **Region**. For providers other than Amazon S3, add the **Endpoint**.
 3. Use the same bucket and **Shared Folder** on both Macs. Leave the folder blank for the bucket root. To encrypt shares, set the same **Encryption Password** on both Macs.
 4. On one Mac, type `ass Hello` in Alfred and press **Return**. On the other, type `asr`, select the message, and press **Return** to copy it.
@@ -86,7 +86,7 @@ See [S3 permissions and recovery](docs/storage.md) for provider requirements, lo
 
 ## Command line
 
-Extract the archive for macOS, Linux, or Windows and set the [environment variables](#settings). On Windows, use `air-share.exe`.
+Under **Assets** on the [latest release](../../releases/latest), choose the ZIP for your platform (`darwin` for macOS, `linux`, or `windows`) and processor (`arm64` or `amd64`). Extract it and set the [environment variables](#settings). On Windows, use `air-share.exe`.
 
 ```sh
 ./air-share share text 'Hello'
@@ -133,4 +133,4 @@ The workflow is written to `dist/air-share.alfredworkflow`. Omit `--macos` to bu
 
 ## License
 
-[MITNC-1.0 (MIT + NO CLAUDE)](LICENSE) from [The Shop](https://github.com/the-shop/mitnc).
+[MITNC-1.0 (MIT + NO CLAUDE)](LICENSE) from The Shop.
