@@ -2,13 +2,36 @@ name: AirShare Release
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'workflow/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'build/build.sh'
+      - 'build/package.py'
+      - 'LICENSE'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner for this release
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-latest
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: macos-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v6
         with:
