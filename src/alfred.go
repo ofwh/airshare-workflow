@@ -18,6 +18,9 @@ func icon(name string) item {
 }
 
 func render(items ...item) error {
+	if items == nil {
+		items = []item{}
+	}
 	return json.NewEncoder(os.Stdout).Encode(item{"items": items})
 }
 
@@ -25,12 +28,54 @@ func renderMessage(title, subtitle string) error {
 	return render(item{"title": title, "subtitle": subtitle, "valid": false})
 }
 
+func sharedContentItem() item {
+	return item{
+		"icon":     icon("download"),
+		"title":    "AirShare · " + locale.Text("Shared Content"),
+		"subtitle": locale.Text("Browse, copy or download shared content"),
+		"valid":    false, "autocomplete": " ls ",
+	}
+}
+
+func quickShareItem(message string) item {
+	arg := []string{"share", "clipboard"}
+	if message != "" {
+		arg = []string{"share", "text", message}
+	}
+	return item{
+		"icon":     icon("upload"),
+		"title":    "AirShare · Quick Share Content",
+		"subtitle": "Share clipboard text, images, files or a custom message",
+		"arg":      arg,
+	}
+}
+
 func menu(ctx context.Context, query string) error {
+	// Alfred passes the exact suffix of "as", including the menu's leading space.
+	suffix, message, hasSpace := strings.Cut(query, " ")
+	switch strings.ToLower(suffix) {
+	case "":
+		if hasSpace {
+			return commandMenu(ctx, message)
+		}
+		main := item{"title": "AirShare", "subtitle": "Share and access content across your devices", "valid": false, "autocomplete": " "}
+		browse := item{"icon": icon("download"), "title": "AirShare · Show Shared Content", "subtitle": "View the latest shares from all your devices", "valid": false, "autocomplete": "r"}
+		return render(main, sharedContentItem(), quickShareItem(""), browse)
+	case "s":
+		return render(quickShareItem(message))
+	case "r":
+		return devices(ctx, "ls", message)
+	default:
+		return render()
+	}
+}
+
+func commandMenu(ctx context.Context, query string) error {
 	command, rest, _ := strings.Cut(strings.TrimLeft(query, " "), " ")
 	command = strings.ToLower(command)
 	rest = strings.TrimLeft(rest, " ")
-	share := item{"icon": icon("upload"), "title": locale.Text("Share content"), "subtitle": locale.Text("Share clipboard text, images or files"), "arg": []string{"share", "clipboard"}, "autocomplete": "share "}
-	ls := item{"icon": icon("download"), "title": locale.Text("Shared content"), "subtitle": locale.Text("Browse content shared by your devices"), "valid": false, "autocomplete": "ls "}
+	share := item{"icon": icon("upload"), "title": "AirShare · " + locale.Text("Share Content"), "subtitle": locale.Text("Share text, images or files from your clipboard"), "arg": []string{"share", "clipboard"}, "autocomplete": " share "}
+	ls := sharedContentItem()
 	switch command {
 	case "":
 		return render(share, ls)
@@ -52,7 +97,7 @@ func menu(ctx context.Context, query string) error {
 			}
 			return render(item{"icon": icon(badge), "title": title, "subtitle": path, "arg": []string{"share", mode, path}})
 		}
-		return render(item{"icon": icon("clipboard"), "title": locale.Text("Share content"), "subtitle": rest, "arg": []string{"share", "text", rest}})
+		return render(item{"icon": icon("clipboard"), "title": share["title"], "subtitle": rest, "arg": []string{"share", "text", rest}})
 	case "ls", "save", "copy", "delete":
 		return devices(ctx, command, rest)
 	case "reindex":
@@ -86,21 +131,25 @@ func devices(ctx context.Context, command, query string) error {
 	for _, r := range records {
 		badge, mode := "clipboard", "clipboard"
 		title := r.Preview
+		kind := locale.Text("Clipboard")
 		if r.Kind == "file" || r.Kind == "files" {
 			badge, mode = "file", "file"
+			kind = locale.Text("File")
 			title = r.Filename
+			if r.Count > 1 {
+				kind = locale.Format("Files (%d)", r.Count)
+				if title != "" && r.Preview != "" {
+					title += ", " + r.Preview
+				}
+			}
 			if title == "" {
 				title = r.Preview
 			}
-			if r.Count > 1 && r.Preview != "" {
-				title += ", " + r.Preview
-			}
-		}
-		if title == "" {
-			title = locale.Text("Clipboard text")
-			if r.Kind == "file" {
+			if title == "" {
 				title = locale.Text("Files")
 			}
+		} else if title == "" {
+			title = locale.Text("Clipboard text")
 		}
 		match := r.Name + " " + r.ID + " " + title
 		if !strings.Contains(strings.ToLower(match), query) {
@@ -116,10 +165,12 @@ func devices(ctx context.Context, command, query string) error {
 		}
 		detail := r.Name + " · " + r.Sent.Local().Format("2006-01-02 15:04:05")
 		expected := item{"AIR_SHARE_EXPECTED_ETAG": r.ETag, "AIR_SHARE_EXPECTED_SENT": r.Sent.UTC().Format(time.RFC3339Nano)}
-		if command == "save" {
+		switch command {
+		case "ls":
+			detail = kind + " · " + detail
+		case "save":
 			detail = locale.Text("Download files") + " · " + detail
-		}
-		if command == "copy" {
+		case "copy":
 			detail = locale.Text("Copy to clipboard") + " · " + detail
 		}
 		row := item{
@@ -136,7 +187,7 @@ func devices(ctx context.Context, command, query string) error {
 			} else {
 				delete(row, "arg")
 				row["valid"] = false
-				row["autocomplete"] = "delete " + r.ID
+				row["autocomplete"] = " delete " + r.ID
 				row["subtitle"] = detail
 			}
 		} else if r.Kind == "locked" {

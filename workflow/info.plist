@@ -6,20 +6,7 @@
 	<string>com.github.ofwh.air-share</string>
 	<key>connections</key>
 	<dict>
-		<key>320303FB-2CE3-4820-AEAB-8F6BFB5696BF</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>32CD8D4B-E230-5C3F-A24D-622DD445323E</string>
-				<key>modifiers</key>
-				<integer>0</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
-		<key>3907AF6B-892C-4A0A-A6BB-8740B0DCCF80</key>
+		<key>F444E182-B914-4B63-BD79-61C3469514FD</key>
 		<array>
 			<dict>
 				<key>destinationuid</key>
@@ -123,7 +110,7 @@
 				<false/>
 			</dict>
 		</array>
-		<key>A29930D8-FF4A-489A-A079-9466FB22A8B8</key>
+		<key>775F5AD2-8D19-4022-88FA-11999151CE6A</key>
 		<array>
 			<dict>
 				<key>destinationuid</key>
@@ -153,7 +140,7 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
-				<string>A29930D8-FF4A-489A-A079-9466FB22A8B8</string>
+				<string>775F5AD2-8D19-4022-88FA-11999151CE6A</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -173,27 +160,6 @@
 	<string>AirShare</string>
 	<key>objects</key>
 	<array>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>argumenttype</key>
-				<integer>1</integer>
-				<key>keyword</key>
-				<string>ass</string>
-				<key>text</key>
-				<string>AirShare · Share content</string>
-				<key>subtext</key>
-				<string>Press Return to send the clipboard or type a message</string>
-				<key>withspace</key>
-				<true/>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.input.keyword</string>
-			<key>uid</key>
-			<string>320303FB-2CE3-4820-AEAB-8F6BFB5696BF</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
 		<dict>
 			<key>config</key>
 			<dict>
@@ -240,7 +206,7 @@
 				<key>argumenttreatemptyqueryasnil</key>
 				<false/>
 				<key>argumenttrimmode</key>
-				<integer>0</integer>
+				<integer>1</integer>
 				<key>argumenttype</key>
 				<integer>1</integer>
 				<key>escaping</key>
@@ -264,18 +230,18 @@
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>Share clipboard text, images or files</string>
+				<string>Share and access content across your devices</string>
 				<key>title</key>
 				<string>AirShare</string>
 				<key>type</key>
 				<integer>11</integer>
 				<key>withspace</key>
-				<true/>
+				<false/>
 			</dict>
 			<key>type</key>
 			<string>alfred.workflow.input.scriptfilter</string>
 			<key>uid</key>
-			<string>3907AF6B-892C-4A0A-A6BB-8740B0DCCF80</string>
+			<string>F444E182-B914-4B63-BD79-61C3469514FD</string>
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
@@ -349,7 +315,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>keyword</key>
-				<string>asr</string>
+				<string></string>
 				<key>queuedelaycustom</key>
 				<integer>1</integer>
 				<key>queuedelayimmediatelyinitially</key>
@@ -361,15 +327,15 @@
 				<key>runningsubtext</key>
 				<string>Loading…</string>
 				<key>script</key>
-				<string>./run.sh alfred-menu ls</string>
+				<string>./run.sh alfred-menu " ls"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>Browse content shared by your devices</string>
+				<string>View the latest shares from all your devices</string>
 				<key>title</key>
-				<string>Shared content</string>
+				<string>AirShare · Show Shared Content</string>
 				<key>type</key>
 				<integer>11</integer>
 				<key>withspace</key>
@@ -378,7 +344,7 @@
 			<key>type</key>
 			<string>alfred.workflow.input.scriptfilter</string>
 			<key>uid</key>
-			<string>A29930D8-FF4A-489A-A079-9466FB22A8B8</string>
+			<string>775F5AD2-8D19-4022-88FA-11999151CE6A</string>
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
@@ -530,10 +496,10 @@ Set the same encryption password on all devices to protect content, filenames, t
 
 ## Share and receive
 
-- `as` opens the menu.
+- Type `as` to see all four shortcuts. Add a space to see just the two main actions.
 - `ass` or `as share` shares the clipboard. Copy text, an image, or files in Finder first.
 - `ass Hello` or `as share Hello` shares a typed message.
-- `asr` or `as ls` lists shares. Add a name or ID to filter, for example `asr Mac`.
+- Use `asr` or `as ls` to list shares. Add a name or ID to filter, for example `asr Mac`.
 
 Press **Return** to copy text or download files. Use `as save` to save text as a file or `as copy` to copy a UTF-8 file as text.
 
@@ -546,16 +512,7 @@ Assign hotkeys to **Share clipboard** and **Shared content** in the workflow edi
 Use `as device` to see this device’s ID and `as reindex` to rebuild the list after an interrupted update.</string>
 	<key>uidata</key>
 	<dict>
-		<key>320303FB-2CE3-4820-AEAB-8F6BFB5696BF</key>
-		<dict>
-			<key>note</key>
-			<string>Quick share</string>
-			<key>xpos</key>
-			<integer>300</integer>
-			<key>ypos</key>
-			<integer>545</integer>
-		</dict>
-		<key>3907AF6B-892C-4A0A-A6BB-8740B0DCCF80</key>
+		<key>F444E182-B914-4B63-BD79-61C3469514FD</key>
 		<dict>
 			<key>note</key>
 			<string>AirShare</string>
@@ -636,7 +593,7 @@ Use `as device` to see this device’s ID and `as reindex` to rebuild the list a
 			<key>ypos</key>
 			<integer>650</integer>
 		</dict>
-		<key>A29930D8-FF4A-489A-A079-9466FB22A8B8</key>
+		<key>775F5AD2-8D19-4022-88FA-11999151CE6A</key>
 		<dict>
 			<key>note</key>
 			<string>Choose a Device</string>

@@ -21,7 +21,7 @@ You need Alfred 6 with Powerpack on each Mac and a private S3 or S3-compatible b
 
 ## Use Alfred
 
-Type `as` to open the menu. Use `ass` to share or `asr` to browse directly.
+Type `as` to see all four shortcuts. Add a space to see just the two main actions. Use `ass` to share or use `asr` to browse.
 
 | Action                                 | Command          | Shortcut    |
 | -------------------------------------- | ---------------- | ----------- |
@@ -60,7 +60,7 @@ Text is limited to 16 MiB of UTF-8. Each upload can contain up to 5 GiB, includi
 | `as delete`                            | Select a device and confirm deletion.                      |
 | `as reindex`                           | Rebuild the list after an interrupted update or migration. |
 
-In the workflow editor, assign hotkeys to **Share clipboard** and **Shared content**. To change keywords, edit the Script Filter objects for `as` and `asr` or the Keyword object for `ass`.
+In the workflow editor, assign hotkeys to **Share clipboard** and **Shared content**. The `as` Script Filter also handles the `s` and `r` shortcuts.
 
 Menus and [notifications](docs/notifications.md) use Simplified Chinese when Chinese is the primary system language and English otherwise.
 
