@@ -38,14 +38,17 @@ func sharedContentItem() item {
 }
 
 func quickShareItem(message string) item {
+	message = strings.TrimPrefix(message, " ")
 	arg := []string{"share", "clipboard"}
+	subtitle := "Share clipboard text, images, files or a custom message"
 	if message != "" {
 		arg = []string{"share", "text", message}
+		subtitle = "Share “" + message + "”"
 	}
 	return item{
 		"icon":     icon("upload"),
 		"title":    "AirShare · Quick Share Content",
-		"subtitle": "Share clipboard text, images, files or a custom message",
+		"subtitle": subtitle,
 		"arg":      arg,
 	}
 }

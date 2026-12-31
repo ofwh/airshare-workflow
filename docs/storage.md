@@ -21,8 +21,8 @@ The provider must support conditional writes with `If-Match` and `If-None-Match`
 | A device is missing | Compare the bucket and shared folder on both devices. A device appears after its first share. |
 | A share is locked | Enter the password used when the share was sent, including any spaces. Changing a password does not re-encrypt existing shares. |
 | A share changed after you selected it | Refresh the list and select the latest result. |
-| An upload or deletion succeeded but the index update failed | Run `as reindex` in Alfred or `air-share reindex` in the CLI. |
-| Two machines replace each other’s shares | Compare their IDs with `as device`. If they match, follow the cloning instructions below. |
+| An upload or deletion succeeded but the index update failed | Run `air-share reindex` in the CLI. |
+| Two machines replace each other’s shares | Compare their IDs with `air-share device`. If they match, follow the cloning instructions below. |
 
 AirShare updates the content and index separately. It retries conflicting index writes up to six times. Reindexing reads object metadata without downloading the content. It can recover encrypted previews, but plaintext previews stored only in a lost index are unavailable until the sender shares again. The index is limited to 8 MiB.
 

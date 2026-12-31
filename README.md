@@ -13,7 +13,7 @@ You need Alfred 6 with Powerpack on each Mac and a private S3 or S3-compatible b
 1. Open the [latest release](../../releases/latest), download `air-share.alfredworkflow` from **Assets**, and open it on each Mac.
 2. In **Configure Workflow**, enter **Access ID**, **Secret Key**, **Bucket**, and **Region**. For providers other than Amazon S3, add the **Endpoint**.
 3. Use the same bucket and **Shared Folder** on both Macs. Leave the folder blank for the bucket root. To encrypt shares, set the same **Encryption Password** on both Macs.
-4. On one Mac, type `ass Hello` in Alfred and press **Return**. On the other, type `asr`, select the message, and press **Return** to copy it.
+4. On one Mac, type `ass Hello` in Alfred and press **Return**. On the other, type `asl`, select the message, and press **Return** to copy it.
 
 > **Privacy**
 >
@@ -21,26 +21,24 @@ You need Alfred 6 with Powerpack on each Mac and a private S3 or S3-compatible b
 
 ## Use Alfred
 
-Type `as` to see all four shortcuts. Add a space to see just the two main actions. Use `ass` to share or use `asr` to browse.
-
-| Action                                 | Command          | Shortcut    |
-| -------------------------------------- | ---------------- | ----------- |
-| Share the clipboard                    | `as share`       | `ass`       |
-| Share a message                        | `as share Hello` | `ass Hello` |
-| Browse the latest shares, newest first | `as ls`          | `asr`       |
-| Filter by device name or ID            | `as ls Mac`      | `asr Mac`   |
+| Action                                 | Keyword     |
+| -------------------------------------- | ----------- |
+| Share the clipboard                    | `ass`       |
+| Share a message                        | `ass Hello` |
+| Browse the latest shares, newest first | `asl`       |
+| Filter by device name or ID            | `asl Mac`   |
 
 Browsing leaves your clipboard and files untouched. Press **Return** on a result to copy text or download files to `~/Downloads` by default.
 
 > **Delete immediately**
 >
-> In the shared content list, **Control-Return** or **Option-Return** deletes the entire selected share from S3 without confirmation, including every file in a batch. Local files stay intact. Use `as delete` to review the device ID first.
+> In the shared content list, **Control-Return** or **Option-Return** deletes the entire selected share from S3 without confirmation, including every file in a batch. Local files stay intact.
 
 ### Files and screenshots
 
 - **Finder** — Copy one or more files with ⌘C and run `ass`, or choose **AirShare · Share files** in Universal Actions. Compress folders first.
 - **Screenshots** — Press ⌃⇧⌘4 to copy a selection, then run `ass`. Clipboard images arrive as timestamped files.
-- **File paths** — Copying a path as text shares the path itself. Use `as share file` to send the file. Enter paths with spaces without quotes.
+- **Text files** — Choose **AirShare · Share file contents as text** in Universal Actions to share a file’s text.
 
 AirShare checks a batch before saving it. If a name already exists, the new copy gets a timestamp, such as `report_20261225143005.pdf`. Further collisions add `_1`, `_2`, and so on.
 
@@ -48,19 +46,9 @@ AirShare checks a batch before saving it. If a name already exists, the new copy
 
 Text is limited to 16 MiB of UTF-8. Each upload can contain up to 5 GiB, including archive and encryption overhead. Uploads need temporary disk space. The download folder must support hard links.
 
-### More commands
+### Hotkeys
 
-| Command                                | Action                                                     |
-| -------------------------------------- | ---------------------------------------------------------- |
-| `as share file ~/Downloads/report.pdf` | Share a file by path.                                      |
-| `as share content ~/notes.txt`         | Share a file’s contents as text.                           |
-| `as save`                              | Save a share to disk. Text becomes `air-share.txt`.        |
-| `as copy`                              | Copy a single share as UTF-8 text.                         |
-| `as device`                            | Show the local device name and ID.                         |
-| `as delete`                            | Select a device and confirm deletion.                      |
-| `as reindex`                           | Rebuild the list after an interrupted update or migration. |
-
-In the workflow editor, assign hotkeys to **Share clipboard** and **Shared content**. The `as` Script Filter also handles the `s` and `r` shortcuts.
+In the workflow editor, assign hotkeys to **Share clipboard** and **Shared content**.
 
 Menus and [notifications](docs/notifications.md) use Simplified Chinese when Chinese is the primary system language and English otherwise.
 

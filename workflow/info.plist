@@ -212,7 +212,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>keyword</key>
-				<string>as</string>
+				<string>ass</string>
 				<key>queuedelaycustom</key>
 				<integer>1</integer>
 				<key>queuedelayimmediatelyinitially</key>
@@ -224,19 +224,19 @@
 				<key>runningsubtext</key>
 				<string>Loading…</string>
 				<key>script</key>
-				<string>./run.sh alfred-menu "$1"</string>
+				<string>./run.sh alfred-menu "s $1"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>Share and access content across your devices</string>
+				<string>Share clipboard text, images, files or a custom message</string>
 				<key>title</key>
-				<string>AirShare</string>
+				<string>AirShare · Quick Share Content</string>
 				<key>type</key>
 				<integer>11</integer>
 				<key>withspace</key>
-				<false/>
+				<true/>
 			</dict>
 			<key>type</key>
 			<string>alfred.workflow.input.scriptfilter</string>
@@ -303,7 +303,7 @@
 			<key>config</key>
 			<dict>
 				<key>alfredfiltersresults</key>
-				<true/>
+				<false/>
 				<key>alfredfiltersresultsmatchmode</key>
 				<integer>0</integer>
 				<key>argumenttreatemptyqueryasnil</key>
@@ -315,7 +315,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>keyword</key>
-				<string></string>
+				<string>asl</string>
 				<key>queuedelaycustom</key>
 				<integer>1</integer>
 				<key>queuedelayimmediatelyinitially</key>
@@ -327,7 +327,7 @@
 				<key>runningsubtext</key>
 				<string>Loading…</string>
 				<key>script</key>
-				<string>./run.sh alfred-menu " ls"</string>
+				<string>./run.sh alfred-menu "r $1"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
@@ -496,20 +496,17 @@ Set the same encryption password on all devices to protect content, filenames, t
 
 ## Share and receive
 
-- Type `as` to see all four shortcuts. Add a space to see just the two main actions.
-- `ass` or `as share` shares the clipboard. Copy text, an image, or files in Finder first.
-- `ass Hello` or `as share Hello` shares a typed message.
-- Use `asr` or `as ls` to list shares. Add a name or ID to filter, for example `asr Mac`.
+- `ass` shares the clipboard. Copy text, an image, or files in Finder first.
+- `ass Hello` shares a typed message.
+- `asl` lists shares. Filter by device name or ID with `asl Mac`.
 
-Press **Return** to copy text or download files. Use `as save` to save text as a file or `as copy` to copy a UTF-8 file as text.
+Press **Return** to copy text or download files.
 
-**Control-Return** or **Option-Return** in the list deletes the entire remote share immediately. Use `as delete` to confirm the device ID before deletion.
+**Control-Return** or **Option-Return** in the list deletes the entire remote share immediately.
 
-## Shortcuts and devices
+## Shortcuts
 
-Assign hotkeys to **Share clipboard** and **Shared content** in the workflow editor. In Finder, use Universal Actions to share selected files or send one file as text.
-
-Use `as device` to see this device’s ID and `as reindex` to rebuild the list after an interrupted update.</string>
+Assign hotkeys to **Share clipboard** and **Shared content** in the workflow editor. In Finder, use Universal Actions to share selected files or send one file as text.</string>
 	<key>uidata</key>
 	<dict>
 		<key>F444E182-B914-4B63-BD79-61C3469514FD</key>
