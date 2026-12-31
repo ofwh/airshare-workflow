@@ -860,25 +860,6 @@ Assign hotkeys to **Share clipboard** and **Shared content** in the workflow edi
 			<key>variable</key>
 			<string>AIR_SHARE_DIR</string>
 		</dict>
-		<!--
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>default</key>
-				<false/>
-				<key>text</key>
-				<string>Show a floating progress panel</string>
-			</dict>
-			<key>description</key>
-			<string>Replace the start notification with live progress for longer transfers.</string>
-			<key>label</key>
-			<string>Transfer Progress</string>
-			<key>type</key>
-			<string>checkbox</string>
-			<key>variable</key>
-			<string>AIR_SHARE_PROGRESS_PANEL</string>
-		</dict>
-		-->
 	</array>
 	<key>version</key>
 	<string>dev</string>

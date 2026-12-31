@@ -14,7 +14,6 @@ import (
 
 	"github.com/ofwh/air-share/src/internal/clipboard"
 	"github.com/ofwh/air-share/src/internal/locale"
-	"github.com/ofwh/air-share/src/internal/progress"
 	"github.com/ofwh/air-share/src/internal/storage"
 	"github.com/ofwh/air-share/src/internal/transfer"
 )
@@ -24,7 +23,7 @@ air-share get [auto | clipboard | file | stdout] [--device ID | --legacy]
 air-share device
 air-share ls
 air-share reindex
-air-share delete ID`
+air-share rm ID`
 
 func expand(path string) (string, error) {
 	if path == "~" || strings.HasPrefix(path, "~/") {
@@ -91,10 +90,6 @@ func share(ctx context.Context, s *storage.Store, args []string) error {
 		}
 	}
 
-	tracker := progress.Start("Uploading")
-	defer tracker.Close()
-	tracker.Name(name)
-
 	// A seekable body allows signed S3 requests and retries without buffering files in RAM.
 	tmp, err := os.CreateTemp("", "air-share-*")
 	if err != nil {
@@ -145,7 +140,7 @@ func share(ctx context.Context, s *storage.Store, args []string) error {
 			preview = string(chars)
 		}
 	}
-	if err = s.Put(ctx, tmp, name, preview, password, len(paths), tracker); err != nil {
+	if err = s.Put(ctx, tmp, name, preview, password, len(paths)); err != nil {
 		return err
 	}
 	fmt.Println(locale.Text("Content shared"))
@@ -177,9 +172,7 @@ func get(ctx context.Context, s *storage.Store, args []string) error {
 	default:
 		return errors.New(usage)
 	}
-	tracker := progress.Start("Downloading")
-	defer tracker.Close()
-	body, err := s.Get(ctx, id, legacy, os.Getenv("AIR_SHARE_EXPECTED_ETAG"), os.Getenv("AIR_SHARE_EXPECTED_SENT"), tracker)
+	body, err := s.Get(ctx, id, legacy, os.Getenv("AIR_SHARE_EXPECTED_ETAG"), os.Getenv("AIR_SHARE_EXPECTED_SENT"))
 	if err != nil {
 		return err
 	}
@@ -188,7 +181,6 @@ func get(ctx context.Context, s *storage.Store, args []string) error {
 	if err != nil {
 		return err
 	}
-	tracker.Name(name)
 	if mode == "stdout" {
 		_, err = io.Copy(os.Stdout, src)
 		return err
@@ -274,7 +266,7 @@ func run(args []string) error {
 			return err
 		}
 		return json.NewEncoder(os.Stdout).Encode(records)
-	case "delete":
+	case "rm":
 		if len(args) != 2 {
 			return errors.New(usage)
 		}
@@ -305,7 +297,7 @@ func main() {
 	}
 	writingClipboard := len(os.Args) > 2 && os.Args[1] == "get" && os.Args[2] == "clipboard"
 	if len(os.Args) > 1 && !writingClipboard {
-		progress.NotifyStart(os.Args[1])
+		notifyTransferStart(os.Args[1])
 	}
 	if err := run(os.Args[1:]); err != nil {
 		if os.Args[1] == "alfred-menu" {
@@ -316,15 +308,22 @@ func main() {
 		if os.Getenv("alfred_workflow_bundleid") == "" && reason != err.Error() {
 			reason += " (" + err.Error() + ")"
 		}
-		message := map[string]string{"share": "Sharing failed · %s", "get": "Download failed · %s", "delete": "Deletion failed · %s", "reindex": "Index update failed · %s"}[os.Args[1]]
+		message := "AirShare failed · %s"
+		switch os.Args[1] {
+		case "share":
+			message = "Sharing failed · %s"
+		case "get":
+			message = "Download failed · %s"
+		case "rm":
+			message = "Deletion failed · %s"
+		case "reindex":
+			message = "Index update failed · %s"
+		}
 		if writingClipboard {
 			message = "Clipboard write failed · %s"
 		}
 		if err.Error() == "Incorrect password" || err.Error() == "Enter the encryption password" {
 			message = "Decryption failed · %s"
-		}
-		if message == "" {
-			message = "AirShare failed · %s"
 		}
 		fmt.Fprintln(os.Stderr, locale.Format(message, reason))
 		os.Exit(1)

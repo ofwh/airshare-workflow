@@ -100,7 +100,7 @@ printf '%s' 'From standard input' | ./air-share share stdin
 ./air-share reindex
 ```
 
-`./air-share delete "$DEVICE_ID"` deletes that device’s remote share immediately.
+Run `./air-share rm "$DEVICE_ID"` to delete that device’s remote share immediately.
 
 For batches, `get stdout` writes a TAR archive. Check the exit status before using the output because interrupted downloads can leave partial data.
 

@@ -12,7 +12,6 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/ofwh/air-share/src/internal/progress"
 	"github.com/ofwh/air-share/src/internal/transfer"
 )
 
@@ -55,7 +54,7 @@ func (s *Store) deviceKey(id string) (string, error) {
 }
 
 // Put mirrors the descriptor in object metadata for index recovery.
-func (s *Store) Put(ctx context.Context, body io.ReadSeeker, filename, preview, password string, count int, tracker *progress.Tracker) error {
+func (s *Store) Put(ctx context.Context, body io.ReadSeeker, filename, preview, password string, count int) error {
 	id, name, err := LocalDevice()
 	if err != nil {
 		return err
@@ -116,7 +115,7 @@ func (s *Store) Put(ctx context.Context, body io.ReadSeeker, filename, preview, 
 	result, err := s.client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket: &s.bucket, Key: &key, Body: body, CacheControl: aws.String("no-store"),
 		Metadata: metadata,
-	}, monitor(tracker))
+	})
 	if err != nil {
 		return err
 	}
@@ -230,7 +229,7 @@ func (r Record) matchesSelection(etag, sent string) bool {
 		(sent == "" || sent == r.Sent.UTC().Format(time.RFC3339Nano))
 }
 
-func (s *Store) Get(ctx context.Context, id string, legacy bool, expected, expectedSent string, tracker *progress.Tracker) (*Download, error) {
+func (s *Store) Get(ctx context.Context, id string, legacy bool, expected, expectedSent string) (*Download, error) {
 	key := s.key
 	var record Record
 	if legacy {
@@ -264,7 +263,7 @@ func (s *Store) Get(ctx context.Context, id string, legacy bool, expected, expec
 	if expected != "" {
 		input.IfMatch = &expected
 	}
-	out, err := s.client.GetObject(ctx, input, monitor(tracker))
+	out, err := s.client.GetObject(ctx, input)
 	if err != nil {
 		if expected != "" && statusCode(err) == 412 {
 			return nil, errors.New("This share has changed. Refresh and try again")
@@ -355,10 +354,4 @@ func (s *Store) Delete(ctx context.Context, id, expected, expectedSent string) e
 		return fmt.Errorf("Content deleted but devices.json was not updated. Run air-share reindex: %w", err)
 	}
 	return nil
-}
-
-func monitor(t *progress.Tracker) func(*s3.Options) {
-	return func(opts *s3.Options) {
-		opts.HTTPClient = t.Wrap(opts.HTTPClient)
-	}
 }

@@ -4,12 +4,35 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"os/exec"
+	"runtime"
 	"strings"
 	"time"
 
 	"github.com/ofwh/air-share/src/internal/locale"
 	"github.com/ofwh/air-share/src/internal/storage"
 )
+
+func notifyTransferStart(command string) {
+	const bundle = "com.github.ofwh.air-share"
+	if runtime.GOOS != "darwin" || os.Getenv("alfred_workflow_bundleid") != bundle {
+		return
+	}
+	var message string
+	switch command {
+	case "share":
+		message = locale.Text("Sharing content…")
+	case "get":
+		message = locale.Text("Downloading files…")
+	default:
+		return
+	}
+	const script = `on run argv
+  tell application id "com.runningwithcrayons.Alfred" to run trigger "transfer-start" in workflow "` + bundle + `" with argument (item 1 of argv)
+end run`
+	// A notification failure must not interrupt the transfer.
+	_ = exec.Command("/usr/bin/osascript", "-e", script, message).Run()
+}
 
 type item map[string]any
 
@@ -101,7 +124,7 @@ func commandMenu(ctx context.Context, query string) error {
 			return render(item{"icon": icon(badge), "title": title, "subtitle": path, "arg": []string{"share", mode, path}})
 		}
 		return render(item{"icon": icon("clipboard"), "title": share["title"], "subtitle": rest, "arg": []string{"share", "text", rest}})
-	case "ls", "save", "copy", "delete":
+	case "ls", "save", "copy", "rm":
 		return devices(ctx, command, rest)
 	case "reindex":
 		return render(item{"title": locale.Text("Refresh device list"), "subtitle": locale.Text("Find existing shares in this folder"), "arg": "reindex"})
@@ -114,7 +137,7 @@ func commandMenu(ctx context.Context, query string) error {
 	if strings.HasPrefix("ls", command) {
 		return render(ls)
 	}
-	return renderMessage(locale.Text("Unknown command"), locale.Text("Use share, ls, save, copy, device, delete or reindex"))
+	return renderMessage(locale.Text("Unknown command"), locale.Text("Use share, ls, save, copy, device, rm or reindex"))
 }
 
 func devices(ctx context.Context, command, query string) error {
@@ -163,7 +186,7 @@ func devices(ctx context.Context, command, query string) error {
 			mode = "file"
 		case "copy":
 			mode = "clipboard"
-		case "delete":
+		case "rm":
 			title = locale.Text("Delete shared content")
 		}
 		detail := r.Name + " · " + r.Sent.Local().Format("2006-01-02 15:04:05")
@@ -182,15 +205,15 @@ func devices(ctx context.Context, command, query string) error {
 			"arg":       []string{"get", mode, "--device", r.ID},
 			"variables": expected,
 		}
-		if command == "delete" {
+		if command == "rm" {
 			if query == r.ID {
 				row["title"] = locale.Format("Confirm deletion · %s", r.Name)
 				row["subtitle"] = locale.Text("Delete shared content") + " · " + r.ID
-				row["arg"] = []string{"delete", r.ID}
+				row["arg"] = []string{"rm", r.ID}
 			} else {
 				delete(row, "arg")
 				row["valid"] = false
-				row["autocomplete"] = " delete " + r.ID
+				row["autocomplete"] = " rm " + r.ID
 				row["subtitle"] = detail
 			}
 		} else if r.Kind == "locked" {
@@ -206,7 +229,7 @@ func devices(ctx context.Context, command, query string) error {
 		if command == "ls" {
 			remove := item{
 				"valid":     true,
-				"arg":       []string{"delete", r.ID},
+				"arg":       []string{"rm", r.ID},
 				"variables": expected,
 				"subtitle":  locale.Text("Delete shared content"),
 			}
